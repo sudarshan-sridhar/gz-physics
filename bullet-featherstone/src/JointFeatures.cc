@@ -610,46 +610,10 @@ void JointFeatures::DetachJoint(const Identity &_jointId)
   auto jointInfo = this->ReferenceInterface<JointInfo>(_jointId);
   this->RemoveFixedConstraint(std::size_t(_jointId), jointInfo);
 
-<<<<<<< HEAD
-      btMultiBodyLinkCollider *parentCollider = parentLinkInfo->collider.get();
-      btMultiBodyLinkCollider *childCollider = linkInfo->collider.get();
-      if (parentCollider && childCollider)
-      {
-        parentCollider->setIgnoreCollisionCheck(childCollider, false);
-        childCollider->setIgnoreCollisionCheck(parentCollider, false);
-        btBroadphaseProxy *childProxy = childCollider->getBroadphaseHandle();
-        if (childProxy)
-        {
-          // Recursively make child colliders dynamic if they were originally
-          // not static
-          if (!linkInfo->isStaticOrFixed &&
-              ((childProxy->m_collisionFilterGroup &
-              btBroadphaseProxy::StaticFilter) > 0))
-          {
-            makeColliderDynamic(linkInfo);
-            updateColliderFlagsRecursive(std::size_t(jointInfo->childLinkID),
-                this->joints, this->links, makeColliderDynamic);
-          }
-        }
-      }
-    }
-
-    auto modelInfo = this->ReferenceInterface<ModelInfo>(jointInfo->model);
-    if (modelInfo)
-    {
-      auto *world = this->ReferenceInterface<WorldInfo>(modelInfo->world);
-      world->world->removeMultiBodyConstraint(jointInfo->fixedConstraint.get());
-      jointInfo->fixedConstraint.reset();
-      jointInfo->fixedConstraint = nullptr;
-      modelInfo->body->wakeUp();
-    }
-  }
-=======
   // A joint made by AttachFixedJoint is gone once it is detached, so do not
   // keep its entry around. Joints that are part of a model stay.
   if (std::holds_alternative<FixedConstraintJoint>(jointInfo->identifier))
     this->joints.erase(std::size_t(_jointId));
->>>>>>> 47abeed (bullet-featherstone: remove detachable joints with their models (#1201))
 }
 
 /////////////////////////////////////////////////

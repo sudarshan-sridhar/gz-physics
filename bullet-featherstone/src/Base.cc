@@ -264,25 +264,6 @@ void GzMultiBody::AddJointDampingStiffnessTorque(int _jointIndex,
   }
 }
 
-<<<<<<< HEAD
-=======
-void GzMultiBody::SetBaseLinkFrameVelocity(const Eigen::Vector3d &_linVel,
-    const Eigen::Vector3d &_angVel)
-{
-  this->baseLinkFrameLinVel = _linVel;
-  this->baseLinkFrameAngVel = _angVel;
-}
-
-const Eigen::Vector3d &GzMultiBody::GetBaseLinkFrameLinearVelocity() const
-{
-  return this->baseLinkFrameLinVel;
-}
-
-const Eigen::Vector3d &GzMultiBody::GetBaseLinkFrameAngularVelocity() const
-{
-  return this->baseLinkFrameAngVel;
-}
-
 /////////////////////////////////////////////////
 void updateColliderFlagsRecursive(std::size_t _linkID,
   const std::unordered_map<std::size_t, std::shared_ptr<JointInfo>> &_joints,
@@ -353,13 +334,19 @@ void Base::RemoveFixedConstraint(std::size_t _jointID, JointInfo *_jointInfo)
     {
       parentCollider->setIgnoreCollisionCheck(childCollider, false);
       childCollider->setIgnoreCollisionCheck(parentCollider, false);
-      // Recursively make child colliders dynamic if they were originally
-      // not static
-      if (!linkInfo->isStaticOrFixed && isColliderStatic(linkInfo))
+      btBroadphaseProxy *childProxy = childCollider->getBroadphaseHandle();
+      if (childProxy)
       {
-        makeColliderDynamic(linkInfo);
-        updateColliderFlagsRecursive(std::size_t(_jointInfo->childLinkID),
-            this->joints, this->links, makeColliderDynamic);
+        // Recursively make child colliders dynamic if they were originally
+        // not static
+        if (!linkInfo->isStaticOrFixed &&
+            ((childProxy->m_collisionFilterGroup &
+            btBroadphaseProxy::StaticFilter) > 0))
+        {
+          makeColliderDynamic(linkInfo);
+          updateColliderFlagsRecursive(std::size_t(_jointInfo->childLinkID),
+              this->joints, this->links, makeColliderDynamic);
+        }
       }
     }
   }
@@ -378,7 +365,6 @@ void Base::RemoveFixedConstraint(std::size_t _jointID, JointInfo *_jointInfo)
   }
 }
 
->>>>>>> 47abeed (bullet-featherstone: remove detachable joints with their models (#1201))
 }  // namespace bullet_featherstone
 }  // namespace physics
 }  // namespace gz
